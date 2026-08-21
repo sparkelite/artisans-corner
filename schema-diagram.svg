@@ -1,0 +1,116 @@
+<svg viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555" />
+    </marker>
+  </defs>
+  <rect width="1100" height="720" fill="#faf7f2"/>
+  <text x="550" y="35" text-anchor="middle" font-size="22" font-weight="bold" fill="#2b2622">Artisan's Corner — Database Schema</text>
+
+  <!-- USER -->
+  <g>
+    <rect x="60" y="90" width="220" height="150" rx="8" fill="#fff" stroke="#a15c2d" stroke-width="2"/>
+    <rect x="60" y="90" width="220" height="34" rx="8" fill="#a15c2d"/>
+    <text x="170" y="113" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">User</text>
+    <text x="75" y="145" font-size="12">_id</text>
+    <text x="75" y="163" font-size="12">name, email, password</text>
+    <text x="75" y="181" font-size="12">roles: [buyer, vendor, admin]</text>
+    <text x="75" y="199" font-size="12">store: ref Store</text>
+    <text x="75" y="217" font-size="12" font-style="italic">(hashed password, JWT auth)</text>
+  </g>
+
+  <!-- STORE -->
+  <g>
+    <rect x="420" y="90" width="220" height="150" rx="8" fill="#fff" stroke="#a15c2d" stroke-width="2"/>
+    <rect x="420" y="90" width="220" height="34" rx="8" fill="#a15c2d"/>
+    <text x="530" y="113" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Store</text>
+    <text x="435" y="145" font-size="12">_id</text>
+    <text x="435" y="163" font-size="12">owner: ref User (1:1)</text>
+    <text x="435" y="181" font-size="12">name, logoUrl, description</text>
+    <text x="435" y="199" font-size="12">totalSales, totalEarnings</text>
+    <text x="435" y="217" font-size="12" font-style="italic">(created via "Become a Seller")</text>
+  </g>
+
+  <!-- PRODUCT -->
+  <g>
+    <rect x="780" y="90" width="260" height="170" rx="8" fill="#fff" stroke="#a15c2d" stroke-width="2"/>
+    <rect x="780" y="90" width="260" height="34" rx="8" fill="#a15c2d"/>
+    <text x="910" y="113" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Product</text>
+    <text x="795" y="145" font-size="12">_id</text>
+    <text x="795" y="163" font-size="12">vendor: ref User, store: ref Store</text>
+    <text x="795" y="181" font-size="12">name, description, price, stock</text>
+    <text x="795" y="199" font-size="12">imageUrl (Cloudinary secure_url)</text>
+    <text x="795" y="217" font-size="12">imagePublicId, category</text>
+    <text x="795" y="235" font-size="12">ratingAverage, ratingCount</text>
+  </g>
+
+  <!-- ORDER -->
+  <g>
+    <rect x="420" y="330" width="260" height="200" rx="8" fill="#fff" stroke="#2b6ca1" stroke-width="2"/>
+    <rect x="420" y="330" width="260" height="34" rx="8" fill="#2b6ca1"/>
+    <text x="550" y="353" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Order</text>
+    <text x="435" y="385" font-size="12">_id</text>
+    <text x="435" y="403" font-size="12">buyer: ref User</text>
+    <text x="435" y="421" font-size="12">items: [ { product, vendor, store,</text>
+    <text x="450" y="437" font-size="11">price, qty, platformFee, vendorPayout } ]</text>
+    <text x="435" y="455" font-size="12">shippingAddress</text>
+    <text x="435" y="473" font-size="12">subtotal, platformFeeTotal, totalAmount</text>
+    <text x="435" y="491" font-size="12">stripePaymentIntentId</text>
+    <text x="435" y="509" font-size="12">paymentStatus, orderStatus</text>
+  </g>
+
+  <!-- REVIEW -->
+  <g>
+    <rect x="780" y="330" width="260" height="150" rx="8" fill="#fff" stroke="#5a8a4a" stroke-width="2"/>
+    <rect x="780" y="330" width="260" height="34" rx="8" fill="#5a8a4a"/>
+    <text x="910" y="353" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Review</text>
+    <text x="795" y="385" font-size="12">_id</text>
+    <text x="795" y="403" font-size="12">product: ref Product</text>
+    <text x="795" y="421" font-size="12">buyer: ref User</text>
+    <text x="795" y="439" font-size="12">order: ref Order (proves purchase)</text>
+    <text x="795" y="457" font-size="12">rating (1-5), comment</text>
+  </g>
+
+  <!-- Arrows -->
+  <!-- User -> Store (1:1 owner) -->
+  <line x1="280" y1="150" x2="418" y2="150" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="300" y="140" font-size="11" fill="#555">1 : 1 (owner)</text>
+
+  <!-- Store -> Product -->
+  <line x1="640" y1="150" x2="778" y2="150" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="655" y="140" font-size="11" fill="#555">1 : N</text>
+
+  <!-- User -> Product (vendor) - curved down and around -->
+  <path d="M170,240 C170,300 700,300 800,180" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="380" y="300" font-size="11" fill="#777">User(vendor) 1 : N Product</text>
+
+  <!-- User -> Order (buyer) -->
+  <path d="M170,240 C170,340 350,350 418,400" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="185" y="330" font-size="11" fill="#555">1 : N (buyer)</text>
+
+  <!-- Product -> Order.items -->
+  <line x1="900" y1="260" x2="640" y2="400" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="740" y="320" font-size="11" fill="#555">referenced in items[]</text>
+
+  <!-- Order -> Review -->
+  <line x1="680" y1="420" x2="778" y2="420" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="685" y="410" font-size="11" fill="#555">verifies purchase</text>
+
+  <!-- Product -> Review -->
+  <path d="M910,260 C910,290 910,300 910,328" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="915" y="300" font-size="11" fill="#555">1 : N</text>
+
+  <!-- User -> Review (buyer) -->
+  <path d="M170,240 C170,600 750,600 780,440" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="400" y="610" font-size="11" fill="#777">User(buyer) 1 : N Review</text>
+
+  <!-- Legend -->
+  <g transform="translate(60,600)">
+    <rect x="0" y="0" width="16" height="16" fill="#a15c2d"/>
+    <text x="22" y="13" font-size="12">Identity / Catalog (User, Store, Product)</text>
+    <rect x="0" y="26" width="16" height="16" fill="#2b6ca1"/>
+    <text x="22" y="39" font-size="12">Transaction (Order — embeds commission split per item)</text>
+    <rect x="0" y="52" width="16" height="16" fill="#5a8a4a"/>
+    <text x="22" y="65" font-size="12">Feedback (Review — tied to a paid Order = verified purchase)</text>
+  </g>
+</svg>

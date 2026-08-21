@@ -1,0 +1,132 @@
+import { useEffect, useState } from "react";
+import api from "../api/axios";
+
+const emptyForm = { name: "", description: "", price: "", category: "", stock: 1, image: null };
+
+export default function SellerDashboard() {
+  const [products, setProducts] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState("");
+
+  const loadProducts = async () => {
+    const { data } = await api.get("/products/vendor/mine");
+    setProducts(data);
+  };
+
+  const loadAnalytics = async () => {
+    try {
+      const { data } = await api.get("/vendor/me/analytics");
+      setAnalytics(data);
+    } catch {
+      setAnalytics(null);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+    loadAnalytics();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value, files } = e.target;
+    setForm((f) => ({ ...f, [name]: files ? files[0] : value }));
+  };
+
+  const resetForm = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    const fd = new FormData();
+    Object.entries(form).forEach(([k, v]) => {
+      if (v !== null && v !== "") fd.append(k, v);
+    });
+
+    try {
+      if (editingId) {
+        await api.put(`/products/${editingId}`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      } else {
+        await api.post("/products", fd, { headers: { "Content-Type": "multipart/form-data" } });
+      }
+      resetForm();
+      loadProducts();
+    } catch (err) {
+      setError(err.response?.data?.message || "Save failed");
+    }
+  };
+
+  const handleEdit = (p) => {
+    setEditingId(p._id);
+    setForm({ name: p.name, description: p.description, price: p.price, category: p.category, stock: p.stock, image: null });
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm("Delete this product?")) return;
+    await api.delete(`/products/${id}`);
+    loadProducts();
+  };
+
+  return (
+    <div className="container">
+      <h2>Seller Dashboard</h2>
+
+      {analytics && (
+        <div className="summary-box" style={{ maxWidth: 500 }}>
+          <h3>Sales Overview</h3>
+          <p>Total Sales: <strong>${analytics.totalSales.toFixed(2)}</strong></p>
+          <p>Total Earnings (after commission): <strong>${analytics.totalEarnings.toFixed(2)}</strong></p>
+          <p>Orders: <strong>{analytics.orderCount}</strong></p>
+          {analytics.salesHistory.length > 0 && (
+            <table>
+              <thead><tr><th>Month</th><th>Sales</th><th>Payout</th></tr></thead>
+              <tbody>
+                {analytics.salesHistory.map((m) => (
+                  <tr key={m.month}><td>{m.month}</td><td>${m.sales}</td><td>${m.payout}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
+      <h3 style={{ marginTop: 30 }}>{editingId ? "Edit Product" : "Add New Product"}</h3>
+      <form onSubmit={handleSubmit}>
+        {error && <p className="error">{error}</p>}
+        <input name="name" placeholder="Product Name" value={form.name} onChange={handleChange} required />
+        <textarea name="description" placeholder="Description" rows={3} value={form.description} onChange={handleChange} required />
+        <input name="price" type="number" step="0.01" placeholder="Price" value={form.price} onChange={handleChange} required />
+        <input name="category" placeholder="Category" value={form.category} onChange={handleChange} />
+        <input name="stock" type="number" placeholder="Stock" value={form.stock} onChange={handleChange} required />
+        <input name="image" type="file" accept="image/*" onChange={handleChange} {...(!editingId && { required: true })} />
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="submit">{editingId ? "Update Product" : "Add Product"}</button>
+          {editingId && <button type="button" className="btn-outline" onClick={resetForm}>Cancel</button>}
+        </div>
+      </form>
+
+      <h3 style={{ marginTop: 30 }}>My Products</h3>
+      <table>
+        <thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody>
+          {products.map((p) => (
+            <tr key={p._id}>
+              <td><img src={p.imageUrl} alt={p.name} style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 4 }} /></td>
+              <td>{p.name}</td>
+              <td>${p.price.toFixed(2)}</td>
+              <td>{p.stock}</td>
+              <td>
+                <button className="btn-outline" onClick={() => handleEdit(p)} style={{ marginRight: 8 }}>Edit</button>
+                <button className="btn-outline" onClick={() => handleDelete(p._id)}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
