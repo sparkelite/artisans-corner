@@ -1,5 +1,8 @@
 # Artisan's Corner — Multi-Vendor Marketplace
 
+**Live App:** https://artisans-corner-five.vercel.app
+**Backend API:** https://artisans-corner-f4zx.onrender.com
+
 A full-stack marketplace where standard users can become vendors, list handcrafted
 products, and buyers can shop across multiple stores in one cart/checkout.
 
@@ -95,8 +98,8 @@ See `schema-diagram.png` for the visual version.
 ## Demo Credentials
 After deploying, register two accounts and paste their creds here, e.g.:
 ```
-Demo Buyer:  buyer@demo.com  / password123
-Demo Vendor: vendor@demo.com / password123   (already ran "Become a Seller")
+Demo Buyer:  dharsh06@gmail.com  / sparkelite123
+Demo Vendor: ash06@gmail.com / asmitha   (already ran "Become a Seller")
 ```
 
 ## Security Notes
