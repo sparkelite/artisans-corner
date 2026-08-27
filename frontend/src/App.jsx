@@ -10,6 +10,7 @@ import Register from "./pages/Register";
 import BecomeSeller from "./pages/BecomeSeller";
 import SellerDashboard from "./pages/SellerDashboard";
 import Orders from "./pages/Orders";
+import VendorOrders from "./pages/VendorOrders";
 
 export default function App() {
   return (
@@ -30,6 +31,14 @@ export default function App() {
           element={
             <ProtectedRoute requireVendor>
               <SellerDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/seller/orders"
+          element={
+            <ProtectedRoute requireVendor>
+              <VendorOrders />
             </ProtectedRoute>
           }
         />

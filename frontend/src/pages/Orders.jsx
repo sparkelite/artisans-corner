@@ -1,12 +1,64 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
+const STATUS_COLORS = {
+  processing: "#a15c2d",
+  shipped: "#2b6ca1",
+  delivered: "#5a8a4a",
+  cancelled: "#b3261e",
+};
+
+const STATUS_STEPS = ["processing", "shipped", "delivered"];
+
+function StatusTracker({ status }) {
+  if (status === "cancelled") {
+    return <p style={{ color: STATUS_COLORS.cancelled, fontWeight: "bold" }}>Order Cancelled</p>;
+  }
+  const currentIndex = STATUS_STEPS.indexOf(status);
+  return (
+    <div style={{ display: "flex", gap: 8, margin: "10px 0" }}>
+      {STATUS_STEPS.map((step, idx) => (
+        <span
+          key={step}
+          style={{
+            padding: "4px 10px",
+            borderRadius: 12,
+            fontSize: "0.8rem",
+            textTransform: "capitalize",
+            background: idx <= currentIndex ? STATUS_COLORS[step] : "#eee",
+            color: idx <= currentIndex ? "#fff" : "#999",
+          }}
+        >
+          {step}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function Orders() {
   const [orders, setOrders] = useState([]);
+  const [cancellingId, setCancellingId] = useState(null);
+
+  const loadOrders = () => {
+    api.get("/orders/mine").then((res) => setOrders(res.data));
+  };
 
   useEffect(() => {
-    api.get("/orders/mine").then((res) => setOrders(res.data));
+    loadOrders();
   }, []);
+
+  const handleCancel = async (orderId) => {
+    if (!confirm("Cancel this order? This cannot be undone.")) return;
+    setCancellingId(orderId);
+    try {
+      await api.patch(`/orders/${orderId}/cancel`);
+      loadOrders();
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not cancel order");
+    }
+    setCancellingId(null);
+  };
 
   if (!orders.length) return <div className="container"><h2>No orders yet</h2></div>;
 
@@ -16,7 +68,8 @@ export default function Orders() {
       {orders.map((o) => (
         <div key={o._id} className="summary-box" style={{ maxWidth: 600 }}>
           <p><strong>Order #{o._id.slice(-6)}</strong> — {new Date(o.createdAt).toLocaleDateString()}</p>
-          <p>Status: {o.orderStatus} | Payment: {o.paymentStatus}</p>
+          <p>Payment: {o.paymentStatus}</p>
+          <StatusTracker status={o.orderStatus} />
           {o.items.map((item, idx) => (
             <div key={idx} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
               <span>{item.name} x {item.quantity}</span>
@@ -24,6 +77,16 @@ export default function Orders() {
             </div>
           ))}
           <p style={{ marginTop: 8 }}><strong>Total: ${o.totalAmount.toFixed(2)}</strong></p>
+          {o.orderStatus === "processing" && (
+            <button
+              className="btn-outline"
+              onClick={() => handleCancel(o._id)}
+              disabled={cancellingId === o._id}
+              style={{ marginTop: 10 }}
+            >
+              {cancellingId === o._id ? "Cancelling..." : "Cancel Order"}
+            </button>
+          )}
         </div>
       ))}
     </div>

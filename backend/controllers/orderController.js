@@ -111,4 +111,27 @@ const updateOrderStatus = async (req, res) => {
   res.json(order);
 };
 
-module.exports = { createOrder, getMyOrders, getVendorOrders, updateOrderStatus };
+// @route PATCH /api/orders/:id/cancel  (buyer cancels their OWN order)
+// Only allowed while still "processing" - once a vendor ships it, the buyer can't cancel.
+const cancelMyOrder = async (req, res) => {
+  const order = await Order.findOne({ _id: req.params.id, buyer: req.user._id });
+  if (!order) return res.status(404).json({ message: "Order not found" });
+
+  if (order.orderStatus !== "processing") {
+    return res.status(400).json({ message: `Cannot cancel an order that is already ${order.orderStatus}` });
+  }
+
+  order.orderStatus = "cancelled";
+  await order.save();
+
+  // Restore stock for cancelled items
+  await Promise.all(
+    order.items.map((item) =>
+      Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } })
+    )
+  );
+
+  res.json(order);
+};
+
+module.exports = { createOrder, getMyOrders, getVendorOrders, updateOrderStatus, cancelMyOrder };

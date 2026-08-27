@@ -2,7 +2,25 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/axios";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 import StarRating from "../components/StarRating";
+
+// Lets a buyer pick a star rating by clicking. Purely presentational + onClick.
+function StarPicker({ value, onChange }) {
+  return (
+    <div style={{ fontSize: "1.8rem", cursor: "pointer", userSelect: "none" }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          onClick={() => onChange(n)}
+          style={{ color: n <= value ? "#d99a2b" : "#ddd" }}
+        >
+          ★
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -11,11 +29,58 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const { addToCart } = useCart();
+  const { user } = useAuth();
+
+  // Review form state
+  const [eligibleOrderId, setEligibleOrderId] = useState(null); // paid order containing this product, if any
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [reviewError, setReviewError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadReviews = () => {
+    api.get(`/reviews/product/${id}`).then((res) => setReviews(res.data));
+  };
 
   useEffect(() => {
     api.get(`/products/${id}`).then((res) => setProduct(res.data));
-    api.get(`/reviews/product/${id}`).then((res) => setReviews(res.data));
+    loadReviews();
   }, [id]);
+
+  // Verified-purchase check: does this buyer have a PAID order containing this product?
+  useEffect(() => {
+    if (!user) return;
+    api.get("/orders/mine").then((res) => {
+      const paidOrder = res.data.find(
+        (o) => o.paymentStatus === "paid" && o.items.some((i) => String(i.product) === id)
+      );
+      if (paidOrder) setEligibleOrderId(paidOrder._id);
+    });
+  }, [user, id]);
+
+  useEffect(() => {
+    if (!user || !reviews.length) return;
+    setAlreadyReviewed(reviews.some((r) => r.buyer?._id === user._id));
+  }, [reviews, user]);
+
+  const submitReview = async (e) => {
+    e.preventDefault();
+    setReviewError("");
+    if (!rating) return setReviewError("Please select a star rating");
+    setSubmitting(true);
+    try {
+      await api.post("/reviews", { productId: id, orderId: eligibleOrderId, rating, comment });
+      setRating(0);
+      setComment("");
+      setAlreadyReviewed(true);
+      loadReviews();
+      api.get(`/products/${id}`).then((res) => setProduct(res.data)); // refresh average rating
+    } catch (err) {
+      setReviewError(err.response?.data?.message || "Could not submit review");
+    }
+    setSubmitting(false);
+  };
 
   if (!product) return <div className="container">Loading...</div>;
 
@@ -63,6 +128,40 @@ export default function ProductDetail() {
           <p>{r.comment}</p>
         </div>
       ))}
+
+      {/* Verified-purchase review form */}
+      <div style={{ marginTop: 24 }}>
+        {!user && <p style={{ color: "#777" }}>Log in and purchase this product to leave a review.</p>}
+
+        {user && alreadyReviewed && (
+          <p style={{ color: "#5a8a4a" }}>✓ You've already reviewed this product. Thanks for your feedback!</p>
+        )}
+
+        {user && !alreadyReviewed && !eligibleOrderId && (
+          <p style={{ color: "#777" }}>
+            Only buyers who have purchased this product can leave a review.
+          </p>
+        )}
+
+        {user && !alreadyReviewed && eligibleOrderId && (
+          <form onSubmit={submitReview} style={{ maxWidth: 420, margin: 0 }}>
+            <h4>Leave a Review</h4>
+            {reviewError && <p className="error">{reviewError}</p>}
+            <label style={{ fontSize: "0.9rem" }}>Your rating</label>
+            <StarPicker value={rating} onChange={setRating} />
+            <textarea
+              placeholder="Share your experience with this product..."
+              rows={3}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              style={{ marginTop: 10 }}
+            />
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Submitting..." : "Submit Review"}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

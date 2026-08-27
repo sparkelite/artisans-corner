@@ -16,7 +16,10 @@ export default function Navbar() {
         {user ? (
           <>
             {isVendor ? (
-              <Link to="/dashboard/seller">Seller Dashboard</Link>
+              <>
+                <Link to="/dashboard/seller">Seller Dashboard</Link>
+                <Link to="/dashboard/seller/orders">Store Orders</Link>
+              </>
             ) : (
               <Link to="/become-seller">Become a Seller</Link>
             )}

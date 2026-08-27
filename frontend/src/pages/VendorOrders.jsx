@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import api from "../api/axios";
+
+const STATUS_OPTIONS = ["processing", "shipped", "delivered", "cancelled"];
+
+export default function VendorOrders() {
+  const [orders, setOrders] = useState([]);
+  const [updatingId, setUpdatingId] = useState(null);
+
+  const loadOrders = () => {
+    api.get("/orders/vendor/mine").then((res) => setOrders(res.data));
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const handleStatusChange = async (orderId, newStatus) => {
+    setUpdatingId(orderId);
+    try {
+      await api.patch(`/orders/${orderId}/status`, { orderStatus: newStatus });
+      loadOrders();
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not update status");
+    }
+    setUpdatingId(null);
+  };
+
+  if (!orders.length) return <div className="container"><h2>No orders for your store yet</h2></div>;
+
+  return (
+    <div className="container">
+      <h2>Orders For My Store</h2>
+      {orders.map((o) => {
+        // Only show/manage the line items that belong to THIS vendor's store.
+        const myItems = o.items.filter((i) => i.vendor); // vendor field always present
+        return (
+          <div key={o._id} className="summary-box" style={{ maxWidth: 650 }}>
+            <p><strong>Order #{o._id.slice(-6)}</strong> — {new Date(o.createdAt).toLocaleDateString()}</p>
+            <p>Payment: {o.paymentStatus}</p>
+
+            {myItems.map((item, idx) => (
+              <div key={idx} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
+                <span>{item.name} x {item.quantity}</span>
+                <span>${(item.price * item.quantity).toFixed(2)} (payout: ${item.vendorPayout.toFixed(2)})</span>
+              </div>
+            ))}
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12 }}>
+              <label style={{ margin: 0 }}>Order Status:</label>
+              <select
+                value={o.orderStatus}
+                onChange={(e) => handleStatusChange(o._id, e.target.value)}
+                disabled={updatingId === o._id}
+                style={{ width: "auto", margin: 0 }}
+              >
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              {updatingId === o._id && <span>Saving...</span>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
