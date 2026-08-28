@@ -10,6 +10,32 @@ export default function SellerDashboard() {
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
 
+  // Store profile editing
+  const [store, setStore] = useState(null);
+  const [storeForm, setStoreForm] = useState({ name: "", description: "" });
+  const [storeSaved, setStoreSaved] = useState(false);
+  const [storeError, setStoreError] = useState("");
+
+  const loadStore = async () => {
+    const { data } = await api.get("/vendor/me/store");
+    setStore(data);
+    setStoreForm({ name: data.name, description: data.description || "" });
+  };
+
+  const handleStoreSubmit = async (e) => {
+    e.preventDefault();
+    setStoreError("");
+    setStoreSaved(false);
+    try {
+      const { data } = await api.put("/vendor/me/store", storeForm);
+      setStore(data);
+      setStoreSaved(true);
+      setTimeout(() => setStoreSaved(false), 2000);
+    } catch (err) {
+      setStoreError(err.response?.data?.message || "Could not update store");
+    }
+  };
+
   const loadProducts = async () => {
     const { data } = await api.get("/products/vendor/mine");
     setProducts(data);
@@ -25,6 +51,7 @@ export default function SellerDashboard() {
   };
 
   useEffect(() => {
+    loadStore();
     loadProducts();
     loadAnalytics();
   }, []);
@@ -74,6 +101,26 @@ export default function SellerDashboard() {
   return (
     <div className="container">
       <h2>Seller Dashboard</h2>
+
+      <div className="summary-box" style={{ maxWidth: 500 }}>
+        <h3>Store Profile</h3>
+        <form onSubmit={handleStoreSubmit} style={{ maxWidth: "none", margin: 0, padding: 0, background: "none" }}>
+          {storeError && <p className="error">{storeError}</p>}
+          <input
+            placeholder="Store Name"
+            value={storeForm.name}
+            onChange={(e) => setStoreForm((f) => ({ ...f, name: e.target.value }))}
+            required
+          />
+          <textarea
+            placeholder="Store Description"
+            rows={3}
+            value={storeForm.description}
+            onChange={(e) => setStoreForm((f) => ({ ...f, description: e.target.value }))}
+          />
+          <button type="submit">{storeSaved ? "Saved ✓" : "Save Store Details"}</button>
+        </form>
+      </div>
 
       {analytics && (
         <div className="summary-box" style={{ maxWidth: 500 }}>

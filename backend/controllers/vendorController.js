@@ -79,4 +79,18 @@ const getMyAnalytics = async (req, res) => {
   });
 };
 
-module.exports = { becomeSeller, getMyStore, getMyAnalytics };
+// @route PUT /api/vendor/me/store  (vendor edits their own store name/description/logo)
+const updateMyStore = async (req, res) => {
+  const store = await Store.findOne({ owner: req.user._id });
+  if (!store) return res.status(404).json({ message: "No store found for this user" });
+
+  const { name, description, logoUrl } = req.body;
+  if (name !== undefined) store.name = name;
+  if (description !== undefined) store.description = description;
+  if (logoUrl !== undefined) store.logoUrl = logoUrl;
+
+  await store.save();
+  res.json(store);
+};
+
+module.exports = { becomeSeller, getMyStore, getMyAnalytics, updateMyStore };
