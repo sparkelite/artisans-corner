@@ -99,7 +99,7 @@ See `schema-diagram.png` for the visual version.
 After deploying, register two accounts and paste their creds here, e.g.:
 ```
 Demo Buyer:  dharsh06@gmail.com  / sparkelite123
-Demo Vendor: ash06@gmail.com / asmitha   (already ran "Become a Seller")
+Demo Vendor: priyacham04@gmail.com / priyacham  (already ran "Become a Seller")
 ```
 
 ## Security Notes
