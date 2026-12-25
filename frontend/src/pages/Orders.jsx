@@ -38,10 +38,14 @@ function StatusTracker({ status }) {
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
+  const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
 
   const loadOrders = () => {
-    api.get("/orders/mine").then((res) => setOrders(res.data));
+    setError("");
+    api.get("/orders/mine")
+      .then((res) => setOrders(res.data))
+      .catch(() => setError("Could not load orders. Please try again."));
   };
 
   useEffect(() => {
@@ -60,6 +64,7 @@ export default function Orders() {
     setCancellingId(null);
   };
 
+  if (error) return <div className="container"><div className="error-box"><p className="error">{error}</p><button onClick={loadOrders}>Retry</button></div></div>;
   if (!orders.length) return <div className="container"><h2>No orders yet</h2></div>;
 
   return (
@@ -71,7 +76,7 @@ export default function Orders() {
           <p>Payment: {o.paymentStatus}</p>
           <StatusTracker status={o.orderStatus} />
           {o.items.map((item, idx) => (
-            <div key={idx} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
+            <div key={idx} className="order-item-row">
               <span>{item.name} x {item.quantity}</span>
               <span>${(item.price * item.quantity).toFixed(2)}</span>
             </div>

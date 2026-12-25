@@ -20,19 +20,21 @@ export default function Cart() {
       {items.map((item) => (
         <div className="cart-row" key={item.productId}>
           <img src={item.imageUrl} alt={item.name} />
-          <div style={{ flex: 1 }}>
+          <div className="cart-row-info">
             <strong>{item.name}</strong>
-            <p className="price">${item.price.toFixed(2)}</p>
+            <p className="price" style={{ margin: "4px 0 0" }}>${item.price.toFixed(2)}</p>
           </div>
-          <input
-            type="number"
-            min="1"
-            max={item.stock}
-            value={item.quantity}
-            onChange={(e) => updateQuantity(item.productId, Number(e.target.value))}
-            style={{ width: 70, margin: 0 }}
-          />
-          <button className="btn-outline" onClick={() => removeFromCart(item.productId)}>Remove</button>
+          <div className="cart-row-actions">
+            <input
+              type="number"
+              min="1"
+              max={item.stock}
+              value={item.quantity}
+              onChange={(e) => updateQuantity(item.productId, Number(e.target.value))}
+              style={{ width: 70, margin: 0 }}
+            />
+            <button className="btn-outline" onClick={() => removeFromCart(item.productId)}>Remove</button>
+          </div>
         </div>
       ))}
 

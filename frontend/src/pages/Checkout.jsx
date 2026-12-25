@@ -89,22 +89,29 @@ export default function Checkout() {
   const [step, setStep] = useState("address"); // address -> payment
   const [clientSecret, setClientSecret] = useState(null);
   const [paymentIntentId, setPaymentIntentId] = useState(null);
+  const [error, setError] = useState("");
 
   const startPayment = async () => {
-    const { data } = await api.post("/payments/create-payment-intent", {
-      items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-    });
-    setClientSecret(data.clientSecret);
-    setPaymentIntentId(data.paymentIntentId);
-    setStep("payment");
+    setError("");
+    try {
+      const { data } = await api.post("/payments/create-payment-intent", {
+        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+      });
+      setClientSecret(data.clientSecret);
+      setPaymentIntentId(data.paymentIntentId);
+      setStep("payment");
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not start payment. Please try again.");
+    }
   };
 
   if (!items.length) return <div className="container"><h2>Your cart is empty</h2></div>;
 
   return (
-    <div className="container" style={{ maxWidth: 500, margin: "30px auto" }}>
+    <div className="container" style={{ maxWidth: 500, margin: "24px auto" }}>
       <h2>Checkout</h2>
       <p>Subtotal: <strong>${subtotal.toFixed(2)}</strong></p>
+      {error && <p className="error">{error}</p>}
 
       {step === "address" && <AddressForm address={address} setAddress={setAddress} onNext={startPayment} />}
 

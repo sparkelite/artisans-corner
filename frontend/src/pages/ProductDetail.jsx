@@ -25,6 +25,7 @@ function StarPicker({ value, onChange }) {
 export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [loadError, setLoadError] = useState("");
   const [reviews, setReviews] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -40,11 +41,14 @@ export default function ProductDetail() {
   const [submitting, setSubmitting] = useState(false);
 
   const loadReviews = () => {
-    api.get(`/reviews/product/${id}`).then((res) => setReviews(res.data));
+    api.get(`/reviews/product/${id}`).then((res) => setReviews(res.data)).catch(() => {});
   };
 
   useEffect(() => {
-    api.get(`/products/${id}`).then((res) => setProduct(res.data));
+    setLoadError("");
+    api.get(`/products/${id}`)
+      .then((res) => setProduct(res.data))
+      .catch(() => setLoadError("Could not load product. Please try again later."));
     loadReviews();
   }, [id]);
 
@@ -56,7 +60,7 @@ export default function ProductDetail() {
         (o) => o.paymentStatus === "paid" && o.items.some((i) => String(i.product) === id)
       );
       if (paidOrder) setEligibleOrderId(paidOrder._id);
-    });
+    }).catch(() => {});
   }, [user, id]);
 
   useEffect(() => {
@@ -82,7 +86,8 @@ export default function ProductDetail() {
     setSubmitting(false);
   };
 
-  if (!product) return <div className="container">Loading...</div>;
+  if (loadError) return <div className="container"><div className="error-box"><p className="error">{loadError}</p></div></div>;
+  if (!product) return <div className="container"><p>Loading...</p></div>;
 
   const handleAdd = () => {
     addToCart(product, quantity);
@@ -92,9 +97,9 @@ export default function ProductDetail() {
 
   return (
     <div className="container">
-      <div style={{ display: "flex", gap: 30, marginTop: 20, flexWrap: "wrap" }}>
-        <img src={product.imageUrl} alt={product.name} style={{ width: 350, height: 350, objectFit: "cover", borderRadius: 10 }} />
-        <div style={{ flex: 1, minWidth: 280 }}>
+      <div className="product-detail">
+        <img src={product.imageUrl} alt={product.name} className="product-detail-img" />
+        <div className="product-detail-info">
           <h2>{product.name}</h2>
           <p>
             <StarRating value={product.ratingAverage} /> ({product.ratingCount} reviews)

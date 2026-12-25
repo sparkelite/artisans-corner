@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Artisan\'s Corner</string>
+    <string name="title_activity_main">Artisan\'s Corner</string>
+    <string name="package_name">com.artisanscorner.app</string>
+    <string name="custom_url_scheme">com.artisanscorner.app</string>
+</resources>

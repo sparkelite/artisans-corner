@@ -1,0 +1,8 @@
+{
+  "appId": "com.artisanscorner.app",
+  "appName": "Artisan's Corner",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

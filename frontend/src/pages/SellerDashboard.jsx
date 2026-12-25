@@ -17,9 +17,13 @@ export default function SellerDashboard() {
   const [storeError, setStoreError] = useState("");
 
   const loadStore = async () => {
-    const { data } = await api.get("/vendor/me/store");
-    setStore(data);
-    setStoreForm({ name: data.name, description: data.description || "" });
+    try {
+      const { data } = await api.get("/vendor/me/store");
+      setStore(data);
+      setStoreForm({ name: data.name, description: data.description || "" });
+    } catch {
+      setStoreError("Could not load store details.");
+    }
   };
 
   const handleStoreSubmit = async (e) => {
@@ -37,8 +41,12 @@ export default function SellerDashboard() {
   };
 
   const loadProducts = async () => {
-    const { data } = await api.get("/products/vendor/mine");
-    setProducts(data);
+    try {
+      const { data } = await api.get("/products/vendor/mine");
+      setProducts(data);
+    } catch {
+      setError("Could not load your products.");
+    }
   };
 
   const loadAnalytics = async () => {
@@ -129,14 +137,16 @@ export default function SellerDashboard() {
           <p>Total Earnings (after commission): <strong>${analytics.totalEarnings.toFixed(2)}</strong></p>
           <p>Orders: <strong>{analytics.orderCount}</strong></p>
           {analytics.salesHistory.length > 0 && (
-            <table>
-              <thead><tr><th>Month</th><th>Sales</th><th>Payout</th></tr></thead>
-              <tbody>
-                {analytics.salesHistory.map((m) => (
-                  <tr key={m.month}><td>{m.month}</td><td>${m.sales}</td><td>${m.payout}</td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Month</th><th>Sales</th><th>Payout</th></tr></thead>
+                <tbody>
+                  {analytics.salesHistory.map((m) => (
+                    <tr key={m.month}><td>{m.month}</td><td>${m.sales}</td><td>${m.payout}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}
@@ -157,23 +167,25 @@ export default function SellerDashboard() {
       </form>
 
       <h3 style={{ marginTop: 30 }}>My Products</h3>
-      <table>
-        <thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
-        <tbody>
-          {products.map((p) => (
-            <tr key={p._id}>
-              <td><img src={p.imageUrl} alt={p.name} style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 4 }} /></td>
-              <td>{p.name}</td>
-              <td>${p.price.toFixed(2)}</td>
-              <td>{p.stock}</td>
-              <td>
-                <button className="btn-outline" onClick={() => handleEdit(p)} style={{ marginRight: 8 }}>Edit</button>
-                <button className="btn-outline" onClick={() => handleDelete(p._id)}>Delete</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody>
+            {products.map((p) => (
+              <tr key={p._id}>
+                <td><img src={p.imageUrl} alt={p.name} style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 4 }} /></td>
+                <td>{p.name}</td>
+                <td>${p.price.toFixed(2)}</td>
+                <td>{p.stock}</td>
+                <td style={{ whiteSpace: "nowrap" }}>
+                  <button className="btn-outline" onClick={() => handleEdit(p)} style={{ marginRight: 8 }}>Edit</button>
+                  <button className="btn-outline" onClick={() => handleDelete(p._id)}>Delete</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
