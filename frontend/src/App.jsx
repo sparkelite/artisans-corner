@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import BrandLogo from "./components/BrandLogo";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
@@ -43,6 +44,12 @@ export default function App() {
           }
         />
       </Routes>
+      <footer className="royal-footer">
+        <div className="royal-footer-brand">
+          <BrandLogo size={34} showWordmark subtitle="Royal Craft House" light />
+        </div>
+        <p style={{ margin: "6px 0 0" }}>Handcrafted with heritage &bull; Curated for collectors worldwide</p>
+      </footer>
     </>
   );
 }

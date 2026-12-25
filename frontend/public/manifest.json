@@ -1,11 +1,11 @@
 {
   "name": "Artisan's Corner",
   "short_name": "Artisan's",
-  "description": "Multi-vendor marketplace for handcrafted goods.",
+  "description": "Royal curated marketplace for handcrafted treasures.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf7f2",
-  "theme_color": "#2b2622",
+  "background_color": "#f7f2e8",
+  "theme_color": "#14100d",
   "orientation": "portrait-primary",
   "icons": [
     {

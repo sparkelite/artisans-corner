@@ -31,11 +31,22 @@ export default function VendorOrders() {
   };
 
   if (error) return <div className="container"><div className="error-box"><p className="error">{error}</p><button onClick={loadOrders}>Retry</button></div></div>;
-  if (!orders.length) return <div className="container"><h2>No orders for your store yet</h2></div>;
+  if (!orders.length) return (
+    <div className="container" style={{ textAlign: "center", paddingTop: 56 }}>
+      <span className="eyebrow">Boutique Fulfillment</span>
+      <h2>No orders for your store yet</h2>
+      <div className="gold-divider" />
+    </div>
+  );
 
   return (
     <div className="container">
-      <h2>Orders For My Store</h2>
+      <div className="section-header">
+        <div>
+          <span className="eyebrow">Boutique Fulfillment</span>
+          <h2>Orders For My Store</h2>
+        </div>
+      </div>
       {orders.map((o) => {
         // Only show/manage the line items that belong to THIS vendor's store.
         const myItems = o.items.filter((i) => i.vendor); // vendor field always present

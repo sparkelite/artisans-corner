@@ -108,7 +108,12 @@ export default function SellerDashboard() {
 
   return (
     <div className="container">
-      <h2>Seller Dashboard</h2>
+      <div className="section-header">
+        <div>
+          <span className="eyebrow">Artisan Atelier</span>
+          <h2>Seller Dashboard</h2>
+        </div>
+      </div>
 
       <div className="summary-box" style={{ maxWidth: 500 }}>
         <h3>Store Profile</h3>

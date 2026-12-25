@@ -7,16 +7,24 @@ export default function Cart() {
 
   if (!items.length) {
     return (
-      <div className="container">
-        <h2>Your cart is empty</h2>
-        <Link to="/" className="btn">Continue Shopping</Link>
+      <div className="container" style={{ textAlign: "center", paddingTop: 56 }}>
+        <span className="eyebrow">Shopping Bag</span>
+        <h2>Your bag is empty</h2>
+        <div className="gold-divider" />
+        <p style={{ color: "var(--ink-muted)", marginBottom: 24 }}>Explore our curated collection of handcrafted treasures.</p>
+        <Link to="/" className="btn">Explore Collection</Link>
       </div>
     );
   }
 
   return (
     <div className="container">
-      <h2>Your Cart</h2>
+      <div className="section-header">
+        <div>
+          <span className="eyebrow">Shopping Bag</span>
+          <h2>Your Selected Pieces</h2>
+        </div>
+      </div>
       {items.map((item) => (
         <div className="cart-row" key={item.productId}>
           <img src={item.imageUrl} alt={item.name} />

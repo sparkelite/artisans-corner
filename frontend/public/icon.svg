@@ -1,6 +1,88 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2b2622" />
-  <circle cx="256" cy="256" r="184" fill="#a15c2d" />
-  <path d="M256 126l-76 196h38l16-44h44l16 44h38L256 126zm-10 118l10-30 10 30h-20z" fill="#faf7f2" />
-  <rect x="192" y="346" width="128" height="16" rx="8" fill="#faf7f2" opacity="0.9" />
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#2a211a" />
+      <stop offset="70%" stop-color="#17120e" />
+      <stop offset="100%" stop-color="#0f0c09" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6e3a8" />
+      <stop offset="35%" stop-color="#d4af5a" />
+      <stop offset="70%" stop-color="#b48935" />
+      <stop offset="100%" stop-color="#f0d791" />
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f4de9c" />
+      <stop offset="100%" stop-color="#a87e2b" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <rect x="20" y="20" width="472" height="472" rx="92" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.45" />
+
+  <!-- Outer royal rings -->
+  <circle cx="256" cy="256" r="186" fill="none" stroke="url(#gold)" stroke-width="5" />
+  <circle cx="256" cy="256" r="172" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-dasharray="4 6" opacity="0.75" />
+
+  <!-- Cardinal diamond ornaments -->
+  <polygon points="256,58 265,70 256,82 247,70" fill="url(#gold)" />
+  <polygon points="256,430 265,442 256,454 247,442" fill="url(#gold)" />
+  <polygon points="58,256 70,247 82,256 70,265" fill="url(#gold)" />
+  <polygon points="430,256 442,247 454,256 442,265" fill="url(#gold)" />
+
+  <!-- Left laurel wreath (refined curved stem + paired leaves) -->
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+    <path d="M188 372 C136 334 114 272 134 206 C144 176 162 152 184 136" stroke-width="5.5" />
+  </g>
+  <g fill="url(#gold)">
+    <path d="M174 360 C156 350 148 334 154 322 C166 332 174 346 174 360 Z" />
+    <path d="M168 352 C176 334 186 322 198 320 C190 334 180 346 168 352 Z" />
+    <path d="M148 328 C128 318 118 302 124 288 C136 298 146 312 148 328 Z" />
+    <path d="M146 318 C154 300 166 288 178 286 C168 302 158 314 146 318 Z" />
+    <path d="M132 286 C112 276 104 260 112 246 C122 256 130 272 132 286 Z" />
+    <path d="M134 276 C142 258 154 248 166 248 C156 262 146 272 134 276 Z" />
+    <path d="M128 242 C110 232 104 214 114 202 C122 214 128 228 128 242 Z" />
+    <path d="M132 232 C142 214 156 204 168 206 C156 220 144 228 132 232 Z" />
+    <path d="M138 198 C124 184 122 166 134 156 C140 170 142 184 138 198 Z" />
+    <path d="M144 190 C158 176 172 170 184 174 C170 184 158 190 144 190 Z" />
+    <path d="M160 162 C152 146 156 130 170 124 C172 138 168 150 160 162 Z" />
+  </g>
+
+  <!-- Right laurel wreath (mirrored) -->
+  <g transform="translate(512, 0) scale(-1, 1)">
+    <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+      <path d="M188 372 C136 334 114 272 134 206 C144 176 162 152 184 136" stroke-width="5.5" />
+    </g>
+    <g fill="url(#gold)">
+      <path d="M174 360 C156 350 148 334 154 322 C166 332 174 346 174 360 Z" />
+      <path d="M168 352 C176 334 186 322 198 320 C190 334 180 346 168 352 Z" />
+      <path d="M148 328 C128 318 118 302 124 288 C136 298 146 312 148 328 Z" />
+      <path d="M146 318 C154 300 166 288 178 286 C168 302 158 314 146 318 Z" />
+      <path d="M132 286 C112 276 104 260 112 246 C122 256 130 272 132 286 Z" />
+      <path d="M134 276 C142 258 154 248 166 248 C156 262 146 272 134 276 Z" />
+      <path d="M128 242 C110 232 104 214 114 202 C122 214 128 228 128 242 Z" />
+      <path d="M132 232 C142 214 156 204 168 206 C156 220 144 228 132 232 Z" />
+      <path d="M138 198 C124 184 122 166 134 156 C140 170 142 184 138 198 Z" />
+      <path d="M144 190 C158 176 172 170 184 174 C170 184 158 190 144 190 Z" />
+      <path d="M160 162 C152 146 156 130 170 124 C172 138 168 150 160 162 Z" />
+    </g>
+  </g>
+
+  <!-- Royal Crown -->
+  <path d="M206 164 L218 128 L240 150 L256 116 L272 150 L294 128 L306 164 Z" fill="url(#goldSoft)" />
+  <circle cx="218" cy="124" r="5" fill="#f6e3a8" />
+  <circle cx="256" cy="112" r="6" fill="#f6e3a8" />
+  <circle cx="294" cy="124" r="5" fill="#f6e3a8" />
+  <rect x="206" y="168" width="100" height="8" rx="4" fill="url(#gold)" />
+
+  <!-- Handcrafted Amphora Vase -->
+  <path d="M226 192 H286 L276 210 H236 Z" fill="url(#gold)" />
+  <path d="M236 214 H276 C296 238 308 264 300 298 C294 326 280 344 274 358 H238 C232 344 218 326 212 298 C204 264 216 238 236 214 Z" fill="url(#goldSoft)" />
+  <!-- Amphora Handles -->
+  <path d="M232 216 C198 212 186 246 210 272" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round" />
+  <path d="M280 216 C314 212 326 246 302 272" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round" />
+  <!-- Decorative band & base -->
+  <path d="M214 276 Q256 290 298 276" fill="none" stroke="#1b1510" stroke-width="5" opacity="0.65" />
+  <rect x="224" y="362" width="64" height="10" rx="5" fill="url(#gold)" />
+  <rect x="212" y="378" width="88" height="7" rx="3.5" fill="url(#gold)" opacity="0.85" />
 </svg>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "artisans-corner-v1";
+const CACHE_NAME = "artisans-corner-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

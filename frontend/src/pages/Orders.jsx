@@ -65,11 +65,23 @@ export default function Orders() {
   };
 
   if (error) return <div className="container"><div className="error-box"><p className="error">{error}</p><button onClick={loadOrders}>Retry</button></div></div>;
-  if (!orders.length) return <div className="container"><h2>No orders yet</h2></div>;
+  if (!orders.length) return (
+    <div className="container" style={{ textAlign: "center", paddingTop: 56 }}>
+      <span className="eyebrow">Order History</span>
+      <h2>No orders yet</h2>
+      <div className="gold-divider" />
+      <p style={{ color: "var(--ink-muted)" }}>Your acquired handcrafted pieces will appear here.</p>
+    </div>
+  );
 
   return (
     <div className="container">
-      <h2>My Orders</h2>
+      <div className="section-header">
+        <div>
+          <span className="eyebrow">Order History</span>
+          <h2>My Orders</h2>
+        </div>
+      </div>
       {orders.map((o) => (
         <div key={o._id} className="summary-box" style={{ maxWidth: 600 }}>
           <p><strong>Order #{o._id.slice(-6)}</strong> — {new Date(o.createdAt).toLocaleDateString()}</p>
