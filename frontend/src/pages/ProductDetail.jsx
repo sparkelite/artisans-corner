@@ -4,6 +4,7 @@ import api from "../api/axios";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import StarRating from "../components/StarRating";
+import { formatINR } from "../utils/currency";
 
 // Lets a buyer pick a star rating by clicking. Purely presentational + onClick.
 function StarPicker({ value, onChange }) {
@@ -104,7 +105,7 @@ export default function ProductDetail() {
           <p>
             <StarRating value={product.ratingAverage} /> ({product.ratingCount} reviews)
           </p>
-          <p className="price" style={{ fontSize: "1.4rem" }}>${product.price.toFixed(2)}</p>
+          <p className="price" style={{ fontSize: "1.4rem" }}>{formatINR(product.price)}</p>
           <p>{product.description}</p>
           <p>Sold by: <strong>{product.store?.name}</strong></p>
           <p>{product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}</p>

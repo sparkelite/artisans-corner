@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { formatINR } from "../utils/currency";
 
 export default function Cart() {
   const { items, updateQuantity, removeFromCart, subtotal } = useCart();
@@ -30,7 +31,7 @@ export default function Cart() {
           <img src={item.imageUrl} alt={item.name} />
           <div className="cart-row-info">
             <strong>{item.name}</strong>
-            <p className="price" style={{ margin: "4px 0 0" }}>${item.price.toFixed(2)}</p>
+            <p className="price" style={{ margin: "4px 0 0" }}>{formatINR(item.price)}</p>
           </div>
           <div className="cart-row-actions">
             <input
@@ -47,7 +48,7 @@ export default function Cart() {
       ))}
 
       <div className="summary-box">
-        <h3>Subtotal: ${subtotal.toFixed(2)}</h3>
+        <h3>Subtotal: {formatINR(subtotal)}</h3>
         <button onClick={() => navigate("/checkout")}>Proceed to Checkout</button>
       </div>
     </div>

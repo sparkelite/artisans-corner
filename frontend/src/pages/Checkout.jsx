@@ -4,6 +4,7 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { useCart } from "../context/CartContext";
+import { formatINR } from "../utils/currency";
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
 
@@ -110,7 +111,7 @@ export default function Checkout() {
   return (
     <div className="container" style={{ maxWidth: 500, margin: "24px auto" }}>
       <h2>Checkout</h2>
-      <p>Subtotal: <strong>${subtotal.toFixed(2)}</strong></p>
+      <p>Subtotal: <strong>{formatINR(subtotal)}</strong></p>
       {error && <p className="error">{error}</p>}
 
       {step === "address" && <AddressForm address={address} setAddress={setAddress} onNext={startPayment} />}

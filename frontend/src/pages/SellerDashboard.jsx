@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
+import { formatINR } from "../utils/currency";
 
 const emptyForm = { name: "", description: "", price: "", category: "", stock: 1, image: null };
 
@@ -138,8 +139,8 @@ export default function SellerDashboard() {
       {analytics && (
         <div className="summary-box" style={{ maxWidth: 500 }}>
           <h3>Sales Overview</h3>
-          <p>Total Sales: <strong>${analytics.totalSales.toFixed(2)}</strong></p>
-          <p>Total Earnings (after commission): <strong>${analytics.totalEarnings.toFixed(2)}</strong></p>
+          <p>Total Sales: <strong>{formatINR(analytics.totalSales)}</strong></p>
+          <p>Total Earnings (after commission): <strong>{formatINR(analytics.totalEarnings)}</strong></p>
           <p>Orders: <strong>{analytics.orderCount}</strong></p>
           {analytics.salesHistory.length > 0 && (
             <div className="table-wrap">
@@ -147,7 +148,7 @@ export default function SellerDashboard() {
                 <thead><tr><th>Month</th><th>Sales</th><th>Payout</th></tr></thead>
                 <tbody>
                   {analytics.salesHistory.map((m) => (
-                    <tr key={m.month}><td>{m.month}</td><td>${m.sales}</td><td>${m.payout}</td></tr>
+                    <tr key={m.month}><td>{m.month}</td><td>{formatINR(m.sales)}</td><td>{formatINR(m.payout)}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -161,7 +162,7 @@ export default function SellerDashboard() {
         {error && <p className="error">{error}</p>}
         <input name="name" placeholder="Product Name" value={form.name} onChange={handleChange} required />
         <textarea name="description" placeholder="Description" rows={3} value={form.description} onChange={handleChange} required />
-        <input name="price" type="number" step="0.01" placeholder="Price" value={form.price} onChange={handleChange} required />
+        <input name="price" type="number" step="0.01" placeholder="Price (₹)" value={form.price} onChange={handleChange} required />
         <input name="category" placeholder="Category" value={form.category} onChange={handleChange} />
         <input name="stock" type="number" placeholder="Stock" value={form.stock} onChange={handleChange} required />
         <input name="image" type="file" accept="image/*" onChange={handleChange} {...(!editingId && { required: true })} />
@@ -180,7 +181,7 @@ export default function SellerDashboard() {
               <tr key={p._id}>
                 <td><img src={p.imageUrl} alt={p.name} style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 4 }} /></td>
                 <td>{p.name}</td>
-                <td>${p.price.toFixed(2)}</td>
+                <td>{formatINR(p.price)}</td>
                 <td>{p.stock}</td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <button className="btn-outline" onClick={() => handleEdit(p)} style={{ marginRight: 8 }}>Edit</button>

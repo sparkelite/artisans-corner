@@ -22,11 +22,11 @@ const createPaymentIntent = async (req, res) => {
     subtotal += product.price * item.quantity;
   }
 
-  const totalAmountInCents = Math.round(subtotal * 100);
+  const totalAmountInPaise = Math.round(subtotal * 100);
 
   const paymentIntent = await stripe.paymentIntents.create({
-    amount: totalAmountInCents,
-    currency: "usd",
+    amount: totalAmountInPaise,
+    currency: "inr",
     metadata: { buyerId: String(req.user._id) },
     automatic_payment_methods: { enabled: true },
   });

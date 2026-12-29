@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
+import { formatINR } from "../utils/currency";
 
 const STATUS_COLORS = {
   processing: "#a15c2d",
@@ -90,10 +91,10 @@ export default function Orders() {
           {o.items.map((item, idx) => (
             <div key={idx} className="order-item-row">
               <span>{item.name} x {item.quantity}</span>
-              <span>${(item.price * item.quantity).toFixed(2)}</span>
+              <span>{formatINR(item.price * item.quantity)}</span>
             </div>
           ))}
-          <p style={{ marginTop: 8 }}><strong>Total: ${o.totalAmount.toFixed(2)}</strong></p>
+          <p style={{ marginTop: 8 }}><strong>Total: {formatINR(o.totalAmount)}</strong></p>
           {o.orderStatus === "processing" && (
             <button
               className="btn-outline"
